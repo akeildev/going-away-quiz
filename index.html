@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Well Do You Know Akeil?</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0a0a0a;
+    color: #e5e5e5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .container {
+    max-width: 640px;
+    width: 100%;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 16px;
+    color: #888;
+    line-height: 1.5;
+  }
+  .question-card {
+    background: #141414;
+    border: 1px solid #262626;
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+  .question-card:hover { border-color: #333; }
+  .question-card.correct { border-color: #22c55e; }
+  .question-card.wrong { border-color: #ef4444; }
+  .q-number {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #555;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 15px;
+    color: #ccc;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .option:hover { background: #222; border-color: #444; color: #fff; }
+  .option.selected { background: #1e293b; border-color: #3b82f6; color: #fff; }
+  .option.reveal-correct { background: #052e16; border-color: #22c55e; color: #22c55e; }
+  .option.reveal-wrong { background: #2a0a0a; border-color: #ef4444; color: #ef4444; }
+  .option[disabled] { cursor: default; pointer-events: none; }
+  .explanation {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: #111;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #888;
+    line-height: 1.5;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 600;
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 32px;
+    transition: opacity 0.15s;
+  }
+  .submit-btn:hover { opacity: 0.9; }
+  .submit-btn:disabled { opacity: 0.3; cursor: default; }
+  .result {
+    text-align: center;
+    padding: 48px 32px;
+    background: #141414;
+    border: 1px solid #262626;
+    border-radius: 16px;
+    margin-top: 32px;
+    display: none;
+  }
+  .result.show { display: block; }
+  .score-big {
+    font-size: 72px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+  }
+  .score-label {
+    font-size: 16px;
+    color: #888;
+    margin-top: 8px;
+  }
+  .score-msg {
+    font-size: 18px;
+    color: #ccc;
+    margin-top: 20px;
+    line-height: 1.5;
+  }
+  .farewell {
+    text-align: center;
+    margin-top: 40px;
+    padding: 24px;
+    color: #555;
+    font-size: 14px;
+  }
+  .name-input-wrap {
+    background: #141414;
+    border: 1px solid #262626;
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .name-input-wrap label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .name-input-wrap input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 15px;
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    color: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .name-input-wrap input:focus { border-color: #3b82f6; }
+  .name-input-wrap input::placeholder { color: #555; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>How Well Do You Know Akeil?</h1>
+    <p>A going-away quiz. 10 questions. No Googling.<br>Let's see if you've been paying attention.</p>
+  </div>
+
+  <div class="name-input-wrap">
+    <label>Your name</label>
+    <input type="text" id="player-name" placeholder="Who are you?" autocomplete="off">
+  </div>
+
+  <div id="quiz"></div>
+
+  <button class="submit-btn" id="submit-btn" disabled onclick="submitQuiz()">Submit answers</button>
+
+  <div class="result" id="result">
+    <div class="score-big" id="score-num"></div>
+    <div class="score-label">out of 10</div>
+    <div class="score-msg" id="score-msg"></div>
+  </div>
+
+  <div class="farewell">Made with love for the going-away party.</div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "What is Akeil's primary frontend stack?",
+    opts: [
+      "Vue.js + Vuetify + Firebase",
+      "Next.js + React + Tailwind CSS + TypeScript",
+      "Angular + Material UI + SCSS",
+      "Svelte + SvelteKit + Pico CSS"
+    ],
+    ans: 1,
+    why: "Akeil's workspace projects (Basics, basicsOS) are all Next.js App Router + React + Tailwind CSS + TypeScript. That's the stack."
+  },
+  {
+    q: "Akeil built an autonomous ML research system. What does it do?",
+    opts: [
+      "Fine-tunes LLMs on customer support data",
+      "Lets the LLM run its own pretraining experiments in a 5-minute time budget",
+      "Auto-generates unit tests for ML models",
+      "Classifies images using Apple's Core ML"
+    ],
+    ans: 1,
+    why: "autoresearch gives the LLM full control of train.py and a fixed 5-minute GPU budget. The LLM modifies the architecture, optimizer, and hyperparams to minimize val_bpb. It even has an MLX port for Apple Silicon."
+  },
+  {
+    q: "What kind of app is CallPlay?",
+    opts: [
+      "A call center management dashboard",
+      "A sports venue discovery and match scheduling platform",
+      "A phone call recording and transcription app",
+      "A fantasy sports betting platform"
+    ],
+    ans: 1,
+    why: "CallPlay lets users discover nearby sports venues on a map, create matches, and join games. It has a Django backend, Next.js web frontend, and a native SwiftUI iOS app."
+  },
+  {
+    q: "What database + ORM combo does Akeil reach for in his TypeScript projects?",
+    opts: [
+      "MongoDB + Mongoose",
+      "PostgreSQL + Drizzle ORM",
+      "MySQL + Prisma",
+      "SQLite + Knex.js"
+    ],
+    ans: 1,
+    why: "Basics and basicsOS both use PostgreSQL with Drizzle ORM. It's his go-to for TypeScript backends."
+  },
+  {
+    q: "What is 'Basics' (the project Akeil has been building)?",
+    opts: [
+      "A minimalist note-taking app",
+      "A company OS / workspace app with CRM, automations, and a shared context layer",
+      "A learning management system for coding bootcamps",
+      "A personal finance tracker"
+    ],
+    ans: 1,
+    why: "Basics is an automations-first company OS. Mac Launchpad-style workspace with a living knowledge graph, CRM, tasks, automations engine, and AI agent — all built on a shared context layer."
+  },
+  {
+    q: "Which icon library does Akeil use in his React projects?",
+    opts: [
+      "Heroicons",
+      "Lucide React",
+      "Phosphor Icons (@phosphor-icons/react)",
+      "Font Awesome"
+    ],
+    ans: 2,
+    why: "Akeil's CLAUDE.md for Basics explicitly specifies @phosphor-icons/react for all icons. Phosphor gang."
+  },
+  {
+    q: "Akeil ported autoresearch to run natively on Apple Silicon. What framework did he use?",
+    opts: [
+      "TensorFlow Metal",
+      "Core ML with Create ML",
+      "MLX (Apple's ML framework)",
+      "PyTorch with MPS backend"
+    ],
+    ans: 2,
+    why: "autoresearch-mlx is a full port to Apple's MLX framework — no PyTorch, no CUDA. Runs on unified memory with native Apple Silicon performance."
+  },
+  {
+    q: "What auth system does Akeil use in his Next.js projects?",
+    opts: [
+      "NextAuth.js / Auth.js",
+      "Clerk",
+      "Better Auth with Drizzle adapter",
+      "Firebase Auth"
+    ],
+    ans: 2,
+    why: "Basics uses Better Auth with a Drizzle adapter. betterAuth() server instance, emailAndPassword, session cookies — it's all in lib/auth.ts."
+  },
+  {
+    q: "What is Akeil's approach to code simplicity?",
+    opts: [
+      "Always add comprehensive error handling and logging everywhere",
+      "Build abstraction layers early to prepare for future requirements",
+      "All else equal, simpler is better — delete code that doesn't earn its keep",
+      "Follow every design pattern from the Gang of Four book"
+    ],
+    ans: 2,
+    why: "From his autoresearch rules: 'A small improvement that adds ugly complexity is not worth it. Removing something and getting equal or better results is a great outcome — a simplification win.' He codes like he thinks — clean, lean, no ceremony."
+  },
+  {
+    q: "What was Glass (the Pickle project)?",
+    opts: [
+      "A transparent window manager for macOS",
+      "A smart glasses AR interface",
+      "A desktop AI assistant that sees your screen and listens in real time",
+      "A glass-morphism CSS component library"
+    ],
+    ans: 2,
+    why: "Glass by Pickle was a desktop Electron app — a 'digital mind extension' that sees your screen, listens in real time, and turns context into structured knowledge. Proactive in meetings with action items and summaries."
+  }
+];
+
+const quizEl = document.getElementById('quiz');
+const submitBtn = document.getElementById('submit-btn');
+let answered = new Set();
+
+questions.forEach((q, i) => {
+  const card = document.createElement('div');
+  card.className = 'question-card';
+  card.id = `q${i}`;
+  card.innerHTML = `
+    <div class="q-number">Question ${i + 1}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">${q.opts.map((o, j) =>
+      `<button class="option" data-q="${i}" data-o="${j}" onclick="pick(${i},${j})">${o}</button>`
+    ).join('')}</div>
+    <div class="explanation" id="exp${i}">${q.why}</div>
+  `;
+  quizEl.appendChild(card);
+});
+
+function pick(qi, oi) {
+  document.querySelectorAll(`[data-q="${qi}"]`).forEach(b => b.classList.remove('selected'));
+  document.querySelector(`[data-q="${qi}"][data-o="${oi}"]`).classList.add('selected');
+  answered.add(qi);
+  submitBtn.disabled = answered.size < questions.length;
+}
+
+function submitQuiz() {
+  let score = 0;
+  questions.forEach((q, i) => {
+    const card = document.getElementById(`q${i}`);
+    const btns = document.querySelectorAll(`[data-q="${i}"]`);
+    const sel = document.querySelector(`[data-q="${i}"].selected`);
+    const chosen = parseInt(sel.dataset.o);
+    btns.forEach(b => {
+      b.disabled = true;
+      const o = parseInt(b.dataset.o);
+      if (o === q.ans) b.classList.add('reveal-correct');
+      else if (o === chosen && chosen !== q.ans) b.classList.add('reveal-wrong');
+    });
+    if (chosen === q.ans) { score++; card.classList.add('correct'); }
+    else { card.classList.add('wrong'); }
+    document.getElementById(`exp${i}`).classList.add('show');
+  });
+
+  submitBtn.style.display = 'none';
+  const result = document.getElementById('result');
+  document.getElementById('score-num').textContent = score;
+  const msgs = [
+    [0, 3, "Do you even know me? We need to hang out more before I leave."],
+    [4, 6, "Not bad! You know the surface-level Akeil. But the real ones know the stack."],
+    [7, 8, "Solid. You've clearly been paying attention. Respect."],
+    [9, 10, "You're basically my clone. This is scary. I'll miss you the most."]
+  ];
+  const msg = msgs.find(m => score >= m[0] && score <= m[1]);
+  document.getElementById('score-msg').textContent = msg[2];
+  result.classList.add('show');
+  result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+</script>
+</body>
+</html>
